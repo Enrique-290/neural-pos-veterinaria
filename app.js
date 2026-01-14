@@ -1459,11 +1459,17 @@ function limpiarExpForm(){
 function renderExpediente(){
   // poblar select de mascotas
   if(elExpMascota){
+    const __prevMascota = elExpMascota.value;
     const arr = (state.mascotas||[]).slice().sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
     elExpMascota.innerHTML = arr.length ? arr.map(m=>{
       const t = getTutor(m.tutorId);
       return `<option value="${m.id}">${escapeHtml(m.nombre||'')} · ${escapeHtml(t?.nombre||'')}</option>`;
     }).join('') : '<option value="">Primero crea una mascota</option>';
+    // mantener selección actual si existe (evita que se reseteé al primer paciente)
+    if(__prevMascota){
+      const __exists = Array.from(elExpMascota.options).some(o=>o.value===__prevMascota);
+      if(__exists) elExpMascota.value = __prevMascota;
+    }
   }
 
   const mascotaId = elExpMascota?.value || '';
