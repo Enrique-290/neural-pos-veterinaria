@@ -1102,8 +1102,13 @@ function limpiarMascotaForm(){
 function renderMascotas(){
   // poblar tutores en select
   if(elMasTutor){
+  // preservar selección actual para que no se "reseteé" al primer tutor al re-renderizar
+  const prevTutorId = elMasTutor.value || '';
     const tutores = (state.tutores||[]).slice().sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
     elMasTutor.innerHTML = tutores.length ? tutores.map(t=>`<option value="${t.id}">${escapeHtml(t.nombre||'')}</option>`).join('') : '<option value="">Primero crea un tutor</option>';
+  if(prevTutorId && Array.from(elMasTutor.options).some(o=>o.value===prevTutorId)){
+    elMasTutor.value = prevTutorId;
+  }
   }
 
   const q = (elMasBuscar?.value||'').trim().toLowerCase();
