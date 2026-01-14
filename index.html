@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Neural POS Veterinaria – Demo Local</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-badge">🐾</div>
+      <div>
+        <div class="sidebar-title">Neural POS Veterinaria</div>
+        <div class="sidebar-sub">TPV Demo</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section-title">General</div>
+      <div class="nav-item active" data-page="dashboard"><span class="icon">📊</span><span>Dashboard</span></div>
+      <div class="nav-item" data-page="ventas"><span class="icon">🧾</span><span>Ventas</span></div>
+      <div class="nav-item" data-page="inventario"><span class="icon">🐾</span><span>Inventario</span></div>
+      <div class="nav-item" data-page="bodega"><span class="icon">📦</span><span>Bodega & Caducidad</span></div>
+      <div class="nav-item" data-page="tutores"><span class="icon">👥</span><span>Tutores</span></div>
+      <div class="nav-item" data-page="mascotas"><span class="icon">🐶</span><span>Pacientes</span></div>
+      <div class="nav-item" data-page="citas"><span class="icon">🗓️</span><span>Citas</span></div>
+      <div class="nav-item" data-page="expediente"><span class="icon">🩺</span><span>Expediente</span></div>
+      <div class="nav-item" data-page="historial"><span class="icon">📚</span><span>Historial</span></div>
+      <div class="nav-item" data-page="reportes"><span class="icon">📈</span><span>Reportes</span></div>
+      <div class="nav-item" data-page="config"><span class="icon">⚙️</span><span>Configuración</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <strong>Neural POS Veterinaria v1 Demo</strong>
+      Datos locales · Funcional en navegador
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="burger-btn" id="btnBurger"><span></span></button>
+        <div class="topbar-title" id="pageTitle">Dashboard</div>
+      </div>
+      <div class="topbar-right">Modo local · Prueba en este dispositivo</div>
+    </header>
+    <div class="content">
+      <!-- DASHBOARD -->
+<section class="page active" id="page-dashboard">
+  <div class="card">
+    <div class="card-title">Dashboard</div>
+    <div class="card-sub">Resumen generado a partir del historial de ventas.</div>
+
+    <div class="dash-grid" id="dashKpis">
+      <!-- KPIs por JS -->
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-placeholder">
+        <strong>Ventas últimos 7 días</strong>
+        <div id="chart7dias" style="margin-top:6px;"></div>
+      </div>
+      <div class="chart-placeholder">
+        <strong>Formas de pago (hoy)</strong>
+        <div id="chartPagos" style="margin-top:6px;"></div>
+        <div class="donut-legend" id="legendPagos"></div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:14px;grid-template-columns:1.6fr 1.4fr;">
+      <div>
+        <div class="card-title" style="font-size:14px;">Últimas ventas</div>
+        <div class="list-mini" id="listaUltimasVentas"></div>
+      </div>
+      <div>
+        <div class="card-title" style="font-size:14px;">Kardex reciente</div>
+        <div class="list-mini" id="listaKardex"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+      <!-- VENTAS -->
+      <section class="page" id="page-ventas">
+        <div class="card">
+          <div class="card-title">Ventas</div>
+          <div class="card-sub">Busca productos, arma el carrito y genera ticket 58&nbsp;mm.</div>
+
+          <div class="ventas-layout">
+            <div>
+              <div class="ventas-filtros">
+                <input id="search" class="input" placeholder="🔍 Súper buscador (nombre o SKU)">
+                <input id="scan" class="input" placeholder="🔢 Escáner / código (Enter = SKU)">
+                <button class="btn btn-soft" id="btnClear">Limpiar</button>
+                <button class="btn btn-primary" id="btnDemoInv">Cargar demo</button>
+              </div>
+              <div class="hint">
+                Tip: Carga inventario demo para probar, o da de alta productos desde la sección <strong>Inventario</strong>.
+              </div>
+              <div id="productosGrid" class="productos-grid"></div>
+              <div id="productosEmpty" style="display:none;margin-top:18px;font-size:13px;color:#6b7280;">
+                No hay productos cargados. Usa <strong>Cargar demo</strong> o da de alta productos en Inventario.
+              </div>
+            </div>
+
+            <div>
+              <div class="card" style="box-shadow:none;border-radius:var(--radius-lg);border:1px solid var(--border);">
+                <div class="carrito-header">
+                  <div>
+                    <div class="card-title">Carrito</div>
+                    <div class="card-sub">Totales y ticket en vivo</div>
+                  </div>
+                  <button class="btn btn-outline" id="btnVaciar">Vaciar</button>
+                </div>
+                <div class="carrito-body">
+                  <div>
+                    <label class="field-label">Tutor (opcional)</label>
+                    <select id="tutorSelect" class="select">
+                      <option value="">Sin tutor</option>
+                    </select>
+                  </div>
+                  <div style="margin-top:6px;">
+                    <label class="field-label">Mascota (opcional)</label>
+                    <select id="mascotaSelect" class="select">
+                      <option value="">Sin mascota</option>
+                    </select>
+                    <div class="hint" style="margin-top:6px;">Si eliges mascota, el ticket y el historial quedarán ligados al paciente.</div>
+                  </div>
+
+                  <div class="carrito-grid-2">
+                    <div>
+                      <label class="field-label">Descuento (%)</label>
+                      <input id="descPorc" class="input" type="number" min="0" max="100" value="0">
+                    </div>
+                    <div>
+                      <label class="field-label">IVA (%)</label>
+                      <input id="ivaPorc" class="input" type="number" min="0" max="100" value="0">
+                    </div>
+                  </div>
+                  <div class="carrito-grid-2">
+                    <div>
+                      <label class="field-label">Extra (concepto)</label>
+                      <input id="extraConcepto" class="input" placeholder="Curación, servicio, etc.">
+                    </div>
+                    <div>
+                      <label class="field-label">Extra ($)</label>
+                      <input id="extraMonto" class="input" type="number" min="0" step="0.01" value="0">
+                    </div>
+                  </div>
+                  <div>
+                    <label class="field-label">Notas (motivo, receta, etc.)</label>
+                    <input id="notas" class="input" placeholder="Opcional">
+                  </div>
+                  <div>
+                    <label class="field-label">Productos</label>
+                    <table class="carrito-tabla">
+                      <thead>
+                        <tr>
+                          <th>Producto</th><th>Cant</th><th>Precio</th><th>Sub</th><th></th>
+                        </tr>
+                      </thead>
+                      <tbody id="tablaCarritoBody"></tbody>
+                    </table>
+                  </div>
+                  <div>
+                    <label class="field-label">Forma de pago</label>
+                    <select id="formaPago" class="select">
+                      <option value="Efectivo">Efectivo</option>
+                      <option value="Tarjeta">Tarjeta</option>
+                      <option value="Transferencia">Transferencia</option>
+                      <option value="Mixto">Mixto</option>
+                    </select>
+                  </div>
+                  <div class="totales">
+                    <div class="totales-row"><span>Subtotal:</span><span id="lblSubtotal">$0.00</span></div>
+                    <div class="totales-row"><span>Descuento:</span><span id="lblDesc">$0.00</span></div>
+                    <div class="totales-row"><span>Extra:</span><span id="lblExtra">$0.00</span></div>
+                    <div class="totales-row"><span>IVA:</span><span id="lblIva">$0.00</span></div>
+                    <div class="totales-row total"><strong>TOTAL:</strong><strong id="lblTotal">$0.00</strong></div>
+                  </div>
+                  <div class="acciones-cobro">
+                    <button class="btn btn-primary" id="btnCobrar">Cobrar e imprimir</button>
+                  </div>
+                  <div>
+                    <label class="field-label">Ticket (preview)</label>
+                    <pre id="ticketPreview">(Vacío)</pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div><!-- ventas-layout -->
+        </div>
+      </section>
+
+      <!-- INVENTARIO -->
+      <section class="page" id="page-inventario">
+        <div class="card">
+          <div class="card-title">Inventario</div>
+          <div class="card-sub">Administra productos y servicios de la veterinaria. Este inventario alimenta la sección Ventas.</div>
+          <div class="grid" style="grid-template-columns:1.2fr 1.8fr;margin-top:10px;">
+            <!-- Formulario -->
+            <div>
+              <div class="field-label">Imagen del producto</div>
+              <div id="invImagenPreview" class="producto-img" style="height:110px;margin-bottom:6px;">💊</div>
+              <input type="file" id="invImagen" accept="image/*" class="input" style="padding:6px;">
+
+              <div class="field-label" style="margin-top:8px;">SKU</div>
+              <input id="invSku" class="input">
+
+              <div class="field-label" style="margin-top:6px;">Nombre</div>
+              <input id="invNombre" class="input">
+
+              <div class="carrito-grid-2" style="margin-top:6px;">
+                <div>
+                  <div class="field-label">Precio venta</div>
+                  <input id="invPrecio" class="input" type="number" min="0" step="0.01">
+                </div>
+                <div>
+                  <div class="field-label">Costo</div>
+                  <input id="invCosto" class="input" type="number" min="0" step="0.01">
+                </div>
+              </div>
+
+              <div class="carrito-grid-2" style="margin-top:6px;">
+                <div>
+                  <div class="field-label">Stock piso</div>
+                  <input id="invStockPiso" class="input" type="number" min="0" step="1">
+                </div>
+                <div>
+                  <div class="field-label">Stock bodega</div>
+                  <input id="invStockBodega" class="input" type="number" min="0" step="1">
+                </div>
+              </div>
+
+              <div class="field-label" style="margin-top:6px;">Stock mínimo</div>
+              <input id="invStockMin" class="input" type="number" min="0" step="1">
+
+              <div class="carrito-grid-2" style="margin-top:6px;">
+                <div>
+                  <div class="field-label">Lote</div>
+                  <input id="invLote" class="input">
+                </div>
+                <div>
+                  <div class="field-label">Caducidad</div>
+                  <input id="invCaducidad" class="input" type="date">
+                </div>
+              </div>
+
+              <div class="field-label" style="margin-top:6px;">Categoría</div>
+              <select id="invCategoria" class="select"></select>
+              <div class="carrito-grid-2" style="margin-top:4px;">
+                <div>
+                  <input id="invCategoriaNueva" class="input" placeholder="Nueva categoría">
+                </div>
+                <div style="display:flex;align-items:center;justify-content:flex-start;">
+                  <button class="btn btn-soft" id="btnInvAgregarCategoria">Agregar cat.</button>
+                </div>
+              </div>
+
+              <div style="margin-top:10px;display:flex;gap:8px;">
+                <button class="btn btn-primary" id="btnInvGuardar">Guardar producto</button>
+                <button class="btn btn-outline" id="btnInvNuevo">Limpiar</button>
+              </div>
+            </div>
+
+            <!-- Tabla -->
+            <div>
+              <div class="field-label">Productos</div>
+              <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-soft" id="btnInvCargarDemo">Cargar demo inventario</button>
+                <button class="btn btn-outline" id="btnInvExportCsv">Exportar Excel</button>
+                <button class="btn btn-outline" id="btnInvExportPdf">Exportar PDF</button>
+              </div>
+              <div style="margin-top:8px;max-height:380px;overflow:auto;">
+                <table class="inv-table">
+                  <thead>
+                    <tr>
+                      <th>Img</th>
+                      <th>SKU</th>
+                      <th>Nombre</th>
+                      <th>Precio</th>
+                      <th>Piso</th>
+                      <th>Bodega</th>
+                      <th>Cat</th>
+                      <th>Lote/Cad</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaInventario"></tbody>
+                </table>
+              </div>
+              <p style="font-size:12px;color:#64748b;margin-top:6px;">
+                Nota: al cobrar en Ventas se descuenta del <strong>stock piso</strong> de este inventario.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BODEGA -->
+      <section class="page" id="page-bodega">
+        <div class="card">
+          <div class="card-title">Bodega</div>
+          <div class="card-sub">
+            Control de lotes y caducidades por producto. Desde aquí puedes agregar lotes, surtir a piso y exportar el inventario de bodega.
+          </div>
+          <div class="grid" style="grid-template-columns:1.2fr 1.8fr;margin-top:10px;">
+            <div>
+              <div class="field-label">Producto</div>
+              <select id="bodProducto" class="select">
+                <option value="">Selecciona producto</option>
+              </select>
+
+              <div class="carrito-grid-2" style="margin-top:6px;">
+                <div>
+                  <div class="field-label">Cantidad (pzas)</div>
+                  <input id="bodCantidad" class="input" type="number" min="1" step="1">
+                </div>
+                <div>
+                  <div class="field-label">Costo por pieza</div>
+                  <input id="bodCosto" class="input" type="number" min="0" step="0.01">
+                </div>
+              </div>
+
+              <div class="carrito-grid-2" style="margin-top:6px;">
+                <div>
+                  <div class="field-label">Lote</div>
+                  <input id="bodLote" class="input" placeholder="Ej. 123456">
+                </div>
+                <div>
+                  <div class="field-label">Caducidad</div>
+                  <input id="bodCaducidad" class="input" type="date">
+                </div>
+              </div>
+
+              <div style="margin-top:10px;display:flex;gap:8px;">
+                <button class="btn btn-primary" id="btnBodAgregarLote">Agregar lote</button>
+                <button class="btn btn-outline" id="btnBodLimpiar">Limpiar</button>
+              </div>
+
+              <p style="font-size:12px;color:#64748b;margin-top:8px;">
+                Cada lote que agregues suma stock a <strong>bodega</strong> del producto seleccionado. Desde la tabla puedes surtir a piso o borrar el lote.
+              </p>
+            </div>
+
+            <div>
+              <div class="field-label">Lotes en bodega</div>
+              <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-outline" id="btnBodExportCsv">Exportar Excel (CSV)</button>
+                <button class="btn btn-outline" id="btnBodExportPdf">Exportar PDF</button>
+              </div>
+              <div style="margin-top:8px;max-height:380px;overflow:auto;">
+                <table class="inv-table">
+                  <thead>
+                    <tr>
+                      <th>SKU</th>
+                      <th>Nombre</th>
+                      <th>Lote</th>
+                      <th>Cad.</th>
+                      <th>Cant.</th>
+                      <th>Costo</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaBodegaLotes"></tbody>
+                </table>
+              </div>
+              <p style="font-size:12px;color:#64748b;margin-top:6px;">
+                Surtir descuenta piezas del lote y las pasa a piso. Borrar lote descuenta todas sus piezas de bodega.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TUTORES -->
+      
+      <!-- TUTORES -->
+      <section class="page" id="page-tutores">
+        <div class="card">
+          <div class="card-title">Tutores</div>
+          <div class="card-sub">Registra tutores (propietarios) para ligarlos a mascotas, citas y ventas.</div>
+          <div class="grid" style="grid-template-columns:1.3fr 1.7fr;margin-top:10px;">
+            <div>
+              <div class="field-label">Nombre completo</div>
+              <input id="tutNombre" class="input">
+              <div class="field-label" style="margin-top:6px;">Teléfono</div>
+              <input id="tutTel" class="input">
+              <div class="field-label" style="margin-top:6px;">Correo (opcional)</div>
+              <input id="tutCorreo" class="input">
+              <div class="field-label" style="margin-top:6px;">Dirección (opcional)</div>
+              <input id="tutDir" class="input" placeholder="Calle, número, colonia, ciudad">
+              <div class="field-label" style="margin-top:6px;">Notas</div>
+              <input id="tutNotas" class="input" placeholder="Ej. Preferencias, alergias, observaciones">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button class="btn btn-primary" id="btnGuardarTutor">Guardar tutor</button>
+                <button class="btn btn-outline" id="btnLimpiarTutor">Limpiar</button>
+              </div>
+              <p class="hint" style="margin-top:8px;">Tip: Después crea la mascota en <strong>Pacientes</strong>.</p>
+            </div>
+            <div>
+              <div class="field-label">Lista de tutores</div>
+              <div id="listaTutores" style="font-size:13px;margin-top:4px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      
+      <!-- PACIENTES (MASCOTAS) -->
+      <section class="page" id="page-mascotas">
+        <div class="card">
+          <div class="card-title">Pacientes</div>
+          <div class="card-sub">Registra mascotas y relaciónalas con un tutor.</div>
+
+          <div class="grid" style="grid-template-columns:1.3fr 1.7fr;margin-top:10px;">
+            <div>
+              <div class="field-label">Tutor</div>
+              <select id="masTutor" class="select"></select>
+
+              <div class="field-label" style="margin-top:6px;">Nombre de la mascota</div>
+              <input id="masNombre" class="input">
+
+              <div class="carrito-grid-2" style="margin-top:6px;">
+                <div>
+                  <div class="field-label">Especie</div>
+                  <select id="masEspecie" class="select">
+                    <option value="Perro">Perro</option>
+                    <option value="Gato">Gato</option>
+                    <option value="Ave">Ave</option>
+                    <option value="Conejo">Conejo</option>
+                    <option value="Reptil">Reptil</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                </div>
+                <div>
+                  <div class="field-label">Sexo</div>
+                  <select id="masSexo" class="select">
+                    <option value="Macho">Macho</option>
+                    <option value="Hembra">Hembra</option>
+                    <option value="No aplica">No aplica</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="carrito-grid-2" style="margin-top:6px;">
+                <div>
+                  <div class="field-label">Raza</div>
+                  <input id="masRaza" class="input" placeholder="Ej. Pug, Mestizo, Siamés">
+                </div>
+                <div>
+                  <div class="field-label">Edad (años)</div>
+                  <input id="masEdad" class="input" type="number" min="0" step="1">
+                </div>
+              </div>
+
+              <div class="carrito-grid-2" style="margin-top:6px;">
+                <div>
+                  <div class="field-label">Peso (kg)</div>
+                  <input id="masPeso" class="input" type="number" min="0" step="0.1">
+                </div>
+                <div>
+                  <div class="field-label">Color / señas</div>
+                  <input id="masColor" class="input" placeholder="Ej. Negro, mancha blanca">
+                </div>
+              </div>
+
+              <div class="field-label" style="margin-top:6px;">Notas</div>
+              <input id="masNotas" class="input" placeholder="Ej. Alergias, temperamento, dieta">
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button class="btn btn-primary" id="btnGuardarMascota">Guardar paciente</button>
+                <button class="btn btn-outline" id="btnLimpiarMascota">Limpiar</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="ventas-filtros" style="margin-top:0;">
+                <input id="masBuscar" class="input" placeholder="🔍 Buscar por nombre o tutor">
+              </div>
+              <div style="max-height:420px;overflow:auto;margin-top:8px;">
+                <table class="inv-table">
+                  <thead>
+                    <tr>
+                      <th>Mascota</th>
+                      <th>Especie</th>
+                      <th>Tutor</th>
+                      <th>Peso</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaMascotas"></tbody>
+                </table>
+              </div>
+              <p class="hint" style="margin-top:6px;">Desde aquí puedes abrir el expediente o crear una cita rápida.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CITAS -->
+      <section class="page" id="page-citas">
+        <div class="card">
+          <div class="card-title">Citas</div>
+          <div class="card-sub">Agenda y controla el estado de las citas. Puedes convertir una cita en nota clínica y cobro.</div>
+
+          <div class="grid" style="grid-template-columns:1.3fr 1.7fr;margin-top:10px;">
+            <div>
+              <div class="field-label">Mascota</div>
+              <select id="citMascota" class="select"></select>
+
+              <div class="carrito-grid-2" style="margin-top:6px;">
+                <div>
+                  <div class="field-label">Fecha</div>
+                  <input id="citFecha" class="input" type="date">
+                </div>
+                <div>
+                  <div class="field-label">Hora</div>
+                  <input id="citHora" class="input" type="time">
+                </div>
+              </div>
+
+              <div class="field-label" style="margin-top:6px;">Motivo</div>
+              <input id="citMotivo" class="input" placeholder="Ej. Consulta, vacuna, revisión, cirugía">
+
+              <div class="carrito-grid-2" style="margin-top:6px;">
+                <div>
+                  <div class="field-label">Veterinario (opcional)</div>
+                  <input id="citVet" class="input" placeholder="Nombre">
+                </div>
+                <div>
+                  <div class="field-label">Estado</div>
+                  <select id="citEstado" class="select">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="En consulta">En consulta</option>
+                    <option value="Finalizada">Finalizada</option>
+                    <option value="Cancelada">Cancelada</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-label" style="margin-top:6px;">Notas</div>
+              <input id="citNotas" class="input" placeholder="Opcional">
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button class="btn btn-primary" id="btnGuardarCita">Guardar cita</button>
+                <button class="btn btn-outline" id="btnLimpiarCita">Limpiar</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="ventas-filtros" style="margin-top:0;">
+                <input id="citBuscar" class="input" placeholder="🔍 Buscar por mascota/tutor/motivo">
+                <select id="citFiltroEstado" class="select" style="min-width:160px;">
+                  <option value="">Todos</option>
+                  <option value="Pendiente">Pendiente</option>
+                  <option value="En consulta">En consulta</option>
+                  <option value="Finalizada">Finalizada</option>
+                  <option value="Cancelada">Cancelada</option>
+                </select>
+                <button class="btn btn-soft" id="btnIrHoy">Hoy</button>
+              </div>
+
+              <div style="max-height:420px;overflow:auto;margin-top:8px;">
+                <table class="inv-table">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Mascota</th>
+                      <th>Motivo</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaCitas"></tbody>
+                </table>
+              </div>
+              <p class="hint" style="margin-top:6px;">Acción rápida: <strong>Atender</strong> abre el expediente y precarga la cita.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPEDIENTE / HOJA CLÍNICA -->
+      <section class="page" id="page-expediente">
+        <div class="card">
+          <div class="card-title">Expediente</div>
+          <div class="card-sub">Hoja clínica por paciente. Guarda notas, diagnóstico y tratamiento. Todo se queda en este dispositivo.</div>
+
+          <div class="grid" style="grid-template-columns:1.3fr 1.7fr;margin-top:10px;">
+            <div>
+              <div class="field-label">Paciente</div>
+              <select id="expMascota" class="select"></select>
+
+              <div class="carrito-grid-2" style="margin-top:6px;">
+                <div>
+                  <div class="field-label">Fecha</div>
+                  <input id="expFecha" class="input" type="date">
+                </div>
+                <div>
+                  <div class="field-label">Tipo de visita</div>
+                  <select id="expTipo" class="select">
+                    <option value="Consulta">Consulta</option>
+                    <option value="Vacuna">Vacuna</option>
+                    <option value="Urgencia">Urgencia</option>
+                    <option value="Cirugía">Cirugía</option>
+                    <option value="Estética">Estética</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-label" style="margin-top:6px;">Motivo / Síntomas</div>
+              <textarea id="expMotivo" class="textarea" placeholder="Describe el motivo de consulta" rows="3"></textarea>
+
+              <div class="field-label" style="margin-top:6px;">Diagnóstico</div>
+              <textarea id="expDx" class="textarea" placeholder="Diagnóstico" rows="2"></textarea>
+
+              <div class="field-label" style="margin-top:6px;">Tratamiento / Receta</div>
+              <textarea id="expTx" class="textarea" placeholder="Tratamiento, dosis, frecuencia" rows="3"></textarea>
+
+              <div class="field-label" style="margin-top:6px;">Próxima revisión (opcional)</div>
+              <input id="expProx" class="input" type="date">
+
+              <div class="field-label" style="margin-top:6px;">Notas internas</div>
+              <textarea id="expNotas" class="textarea" placeholder="Observaciones adicionales" rows="2"></textarea>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button class="btn btn-primary" id="btnGuardarNotaClinica">Guardar nota clínica</button>
+                <button class="btn btn-outline" id="btnLimpiarNotaClinica">Limpiar</button>
+                <button class="btn btn-outline" id="btnPasarAVentas">Pasar a Ventas</button>
+              </div>
+
+              <p class="hint" style="margin-top:8px;">“Pasar a Ventas” abre Ventas con el tutor y mascota seleccionados (ideal para cobrar consulta/vacunas).</p>
+            </div>
+
+            <div>
+              <div class="ventas-filtros" style="margin-top:0;">
+                <input id="expBuscar" class="input" placeholder="🔍 Buscar en notas (motivo/dx/tx)">
+              </div>
+
+              <div style="max-height:420px;overflow:auto;margin-top:8px;">
+                <table class="inv-table">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Tipo</th>
+                      <th>Diagnóstico</th>
+                      <th>Próx.</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaExpediente"></tbody>
+                </table>
+              </div>
+              <p class="hint" style="margin-top:6px;">Acción rápida: imprimir o copiar la receta desde una nota clínica.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- HISTORIAL -->
+      <section class="page" id="page-historial">
+        <div class="card">
+          <div class="card-title">Historial</div>
+          <div class="card-sub">Consulta tickets cobrados, filtra y exporta resultados.</div>
+
+          <div class="ventas-filtros" style="margin-top:10px;">
+            <div style="flex:1;min-width:140px;">
+              <label class="field-label">Desde</label>
+              <input id="histDesde" type="date" class="input">
+            </div>
+            <div style="flex:1;min-width:140px;">
+              <label class="field-label">Hasta</label>
+              <input id="histHasta" type="date" class="input">
+            </div>
+            <div style="flex:1;min-width:140px;">
+              <label class="field-label">Forma de pago</label>
+              <select id="histFormaPago" class="select">
+                <option value="">Todas</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="Mixto">Mixto</option>
+              </select>
+            </div>
+            <div style="flex:1.2;min-width:160px;">
+              <label class="field-label">Tutor</label>
+              <input id="histCliente" class="input" placeholder="Nombre de tutor">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <button class="btn btn-soft" id="btnHistLimpiar">Limpiar filtros</button>
+            <button class="btn btn-outline" id="btnHistExportCsv">Exportar Excel (CSV)</button>
+            <button class="btn btn-outline" id="btnHistExportPdf">Exportar PDF</button>
+          </div>
+
+          <div style="max-height:380px;overflow:auto;margin-top:4px;">
+            <table class="inv-table">
+              <thead>
+                <tr>
+                  <th>Ticket</th>
+                  <th>Fecha</th>
+                  <th>Tutor</th>
+                  <th>Pago</th>
+                  <th>Total</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="historialTabla"></tbody>
+            </table>
+          </div>
+          <p id="historialResumen" style="font-size:12px;color:#64748b;margin-top:6px;"></p>
+        </div>
+      </section>
+
+            <!-- REPORTES -->
+      <section class="page" id="page-reportes">
+        <div class="card">
+          <div class="card-title">Reportes</div>
+          <div class="card-sub">
+            Analiza tus ventas usando filtros por fecha y forma de pago.  
+            Los datos salen del historial de tickets cobrados.
+          </div>
+
+          <!-- Filtros -->
+          <div class="ventas-filtros" style="margin-top:10px;">
+            <div style="flex:1;min-width:140px;">
+              <label class="field-label">Desde</label>
+              <input id="repDesde" type="date" class="input">
+            </div>
+            <div style="flex:1;min-width:140px;">
+              <label class="field-label">Hasta</label>
+              <input id="repHasta" type="date" class="input">
+            </div>
+            <div style="flex:1;min-width:140px;">
+              <label class="field-label">Forma de pago</label>
+              <select id="repFormaPago" class="select">
+                <option value="">Todas</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="Mixto">Mixto</option>
+              </select>
+            </div>
+            <div style="flex:1.2;min-width:160px;">
+              <label class="field-label">Atajos rápidos</label>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button class="btn btn-soft" id="btnRepHoy">Hoy</button>
+                <button class="btn btn-soft" id="btnRepMes">Este mes</button>
+                <button class="btn btn-outline" id="btnRepTodo">Todo</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPIs -->
+          <div id="reportesResumen" style="margin-top:10px;"></div>
+
+          <!-- Gráficas (reutilizamos estilos de dashboard) -->
+          <div class="charts-grid" style="margin-top:14px;">
+            <div class="chart-placeholder">
+              <strong>Ventas por día (periodo)</strong>
+              <div id="repChartDias" style="margin-top:6px;"></div>
+            </div>
+            <div class="chart-placeholder">
+              <strong>Formas de pago (periodo)</strong>
+              <div id="repChartPagos" style="margin-top:6px;"></div>
+              <div id="repLegendPagos" class="donut-legend"></div>
+            </div>
+          </div>
+
+          <!-- Top productos -->
+          <div style="margin-top:14px;">
+            <div class="card-title" style="font-size:14px;">Top productos por ventas</div>
+            <div style="max-height:260px;overflow:auto;margin-top:6px;">
+              <table class="inv-table">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Cant. vendida</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="repTopProductos"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONFIGURACIÓN -->
+     <section class="page" id="page-config">
+     <div class="card">
+     <div class="card-title">Configuración</div>
+     <div class="card-sub">
+      Parámetros básicos: datos del negocio, IVA, ticket y respaldos.
+     /<div>
+
+     <div class="grid" style="grid-template-columns:1.3fr 1.7fr;margin-top:10px;gap:18px;">
+      <!-- Columna izquierda: datos y ticket -->
+      <div>
+        <div class="field-label" style="font-weight:600;margin-bottom:4px;">
+          Datos del negocio
+        </div>
+
+        <div class="field-label">Nombre del negocio</div>
+        <input id="cfgNegocio" class="input" placeholder="Ej. Neural POS Veterinaria">
+
+        <div class="field-label" style="margin-top:6px;">RFC</div>
+        <input id="cfgRFC" class="input" placeholder="Opcional">
+
+        <div class="field-label" style="margin-top:6px;">Dirección</div>
+        <textarea id="cfgDireccion" rows="2" class="input" style="resize:vertical;"
+          placeholder="Calle, número, colonia, ciudad"></textarea>
+
+        <div class="field-label" style="margin-top:6px;">Teléfono</div>
+        <input id="cfgTelefono" class="input" placeholder="Opcional">
+
+        <hr class="config-separator">
+
+        <div class="field-label" style="font-weight:600;margin-bottom:4px;">
+          Ticket e impuestos
+        </div>
+
+        <div class="field-label">IVA por defecto (%)</div>
+        <input id="cfgIva" class="input" type="number" min="0" max="100">
+
+        <div class="field-label" style="margin-top:6px;">Mensaje final del ticket</div>
+        <textarea id="cfgMensaje" rows="3" class="input" style="resize:vertical;"
+          placeholder="Texto que aparecerá al final del ticket"></textarea>
+
+        <button class="btn btn-primary" style="margin-top:10px;" id="btnGuardarCfg">
+          Guardar configuración
+        </button>
+      </div>
+
+      <!-- Columna derecha: respaldos -->
+      <div>
+        <div class="field-label" style="font-weight:600;margin-bottom:4px;">
+          Respaldos (JSON)
+        </div>
+        <p style="font-size:12px;color:#64748b;margin-bottom:6px;">
+          Exporta un archivo con <strong>configuración, inventario, clientes, ventas y bodega</strong>
+          para tener un respaldo completo.
+        </p>
+        <button class="btn btn-soft" id="btnExportJson">Exportar backup JSON</button>
+
+        <p style="font-size:12px;color:#64748b;margin-top:10px;margin-bottom:4px;">
+          Para restaurar un respaldo, selecciona el archivo:
+        </p>
+        <input type="file" id="inputImportJson" accept="application/json">
+
+        <p style="font-size:12px;color:#64748b;margin-top:8px;">
+          Los datos se guardan en este navegador usando
+          <strong>localStorage</strong>. Procura hacer respaldos periódicos.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
